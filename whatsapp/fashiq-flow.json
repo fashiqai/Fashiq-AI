@@ -1,0 +1,300 @@
+{
+  "version": "6.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "CATEGORY_SCREEN": [
+      "CLOTHING_OPTIONS_SCREEN",
+      "JEWELRY_OPTIONS_SCREEN"
+    ],
+    "CLOTHING_OPTIONS_SCREEN": [],
+    "JEWELRY_OPTIONS_SCREEN": []
+  },
+  "screens": [
+    {
+      "id": "CATEGORY_SCREEN",
+      "title": "Fashiq AI Studio",
+      "data": {
+        "product_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "clothing", "title": "Clothing / Apparel" },
+            { "id": "jewelry", "title": "Jewelry / Accessories" }
+          ]
+        },
+        "genders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Female", "title": "Female" },
+            { "id": "Male", "title": "Male" }
+          ]
+        },
+        "identities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Western", "title": "Western" },
+            { "id": "Indian", "title": "Indian" }
+          ]
+        },
+        "error_message": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "category_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Choose Product & Model"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "name": "business_type",
+                "label": "Product Category",
+                "required": true,
+                "data-source": "${data.product_types}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "gender",
+                "label": "Model Gender",
+                "required": true,
+                "data-source": "${data.genders}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "identity",
+                "label": "Model Identity (for Clothing)",
+                "required": false,
+                "data-source": "${data.identities}"
+              },
+              {
+                "type": "Footer",
+                "label": "Next",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "business_type": "${form.business_type}",
+                    "gender": "${form.gender}",
+                    "identity": "${form.identity}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "CLOTHING_OPTIONS_SCREEN",
+      "title": "Clothing Photoshoot",
+      "terminal": true,
+      "data": {
+        "gender": { "type": "string", "__example__": "Female" },
+        "identity": { "type": "string", "__example__": "Western" },
+        "poses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Best Match", "title": "Best Match (AI Picks)" },
+            { "id": "Front", "title": "Front" }
+          ]
+        },
+        "backgrounds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Studio", "title": "Minimalist Studio" },
+            { "id": "Indoor", "title": "Luxury Indoor" }
+          ]
+        },
+        "studio_colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "White", "title": "White" },
+            { "id": "Black", "title": "Black" }
+          ]
+        },
+        "error_message": { "type": "string", "__example__": "" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "clothing_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Customize Pose & Background"
+              },
+              {
+                "type": "Dropdown",
+                "name": "pose",
+                "label": "Pose",
+                "required": true,
+                "data-source": "${data.poses}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "background",
+                "label": "Background",
+                "required": true,
+                "data-source": "${data.backgrounds}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "studioColor",
+                "label": "Studio Backdrop Color (if Studio)",
+                "required": false,
+                "data-source": "${data.studio_colors}"
+              },
+              {
+                "type": "Footer",
+                "label": "Generate Photoshoot",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "gender": "${data.gender}",
+                    "identity": "${data.identity}",
+                    "pose": "${form.pose}",
+                    "background": "${form.background}",
+                    "studioColor": "${form.studioColor}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "JEWELRY_OPTIONS_SCREEN",
+      "title": "Jewelry Photoshoot",
+      "terminal": true,
+      "data": {
+        "gender": { "type": "string", "__example__": "Female" },
+        "jewelry_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Auto", "title": "Auto (Detect Jewelry)" },
+            { "id": "Necklace", "title": "Necklace" }
+          ]
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "Auto", "title": "Auto (Best Match)" }
+          ]
+        },
+        "error_message": { "type": "string", "__example__": "" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "jewelry_form",
+            "children": [
+              {
+                "type": "TextHeading",
+                "text": "Customize Jewelry Shot"
+              },
+              {
+                "type": "Dropdown",
+                "name": "jewelryType",
+                "label": "Jewelry Type",
+                "required": true,
+                "data-source": "${data.jewelry_types}",
+                "on-select-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "trigger": "jewelry_type_changed",
+                    "jewelryType": "${form.jewelryType}"
+                  }
+                }
+              },
+              {
+                "type": "Dropdown",
+                "name": "style",
+                "label": "Composition Style",
+                "required": true,
+                "data-source": "${data.styles}"
+              },
+              {
+                "type": "Footer",
+                "label": "Generate Photoshoot",
+                "on-click-action": {
+                  "name": "data_exchange",
+                  "payload": {
+                    "gender": "${data.gender}",
+                    "jewelryType": "${form.jewelryType}",
+                    "style": "${form.style}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getFashnStatus, mirrorImageToSupabase } from "@/lib/fashn";
 
 // Extend Vercel function timeout (Hobby allows up to 60s)
 export const maxDuration = 60;
@@ -12,15 +13,11 @@ export async function GET(req) {
       return NextResponse.json({ error: "Missing Prediction ID" }, { status: 400 });
     }
 
-    const apiKey = process.env.FASHN_API_KEY;
-    const response = await fetch(`https://api.fashn.ai/v1/status/${id}`, {
-      headers: { "Authorization": `Bearer ${apiKey}` }
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return NextResponse.json({ error: data.message || "FASHN.ai API Error" }, { status: response.status });
+    let data;
+    try {
+      data = await getFashnStatus(id);
+    } catch (apiErr) {
+      return NextResponse.json({ error: apiErr.message || "FASHN.ai API Error" }, { status: apiErr.status || 500 });
     }
 
     if (data.status === "completed" && data.output && data.output.length > 0) {
@@ -51,26 +48,7 @@ export async function GET(req) {
         // Mirror to Supabase Storage
         try {
           console.log(`[Mirror] Starting upload for ${id}`);
-          const imgRes = await fetch(fashnUrl);
-
-          if (!imgRes.ok) {
-            throw new Error(`Fashn image fetch failed: ${imgRes.status}`);
-          }
-
-          const arrayBuffer = await imgRes.arrayBuffer();
-          const buffer = Buffer.from(arrayBuffer);
-          const fileName = `${id}.png`;
-
-          const { error: uploadError } = await supabase.storage
-            .from("photoshoots")
-            .upload(fileName, buffer, { contentType: "image/png", upsert: true });
-
-          if (uploadError) {
-            console.error(`[Mirror] Upload error for ${id}:`, uploadError.message);
-            throw new Error(uploadError.message);
-          }
-
-          const { data: { publicUrl } } = supabase.storage.from("photoshoots").getPublicUrl(fileName);
+          const publicUrl = await mirrorImageToSupabase(supabase, fashnUrl, `${id}.png`);
 
           await supabase
             .from("generations")

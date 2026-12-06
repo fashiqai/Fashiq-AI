@@ -77,6 +77,21 @@ export async function POST(req) {
         return NextResponse.json({ received: true });
       }
 
+      if (sub.metadata?.wa_id) {
+        const waId = sub.metadata.wa_id;
+        await supabase.from("whatsapp_users").upsert({
+          wa_id: waId,
+          plan,
+          subscription_id: sub.subscription_id,
+          subscription_status: "active",
+          dodo_customer_id: sub.customer?.customer_id ?? null,
+          credits_remaining: PLANS[plan].credits,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "wa_id" });
+        console.log("[webhook] upgraded whatsapp_user", waId, "to plan", plan);
+        return NextResponse.json({ received: true });
+      }
+
       const userId = await findUserId(supabase, sub);
       if (!userId) {
         console.error("[webhook] could not identify user for subscription", sub.subscription_id);
@@ -125,6 +140,12 @@ export async function POST(req) {
         credits_limit: PLANS[plan].credits,
         credits_reset_at: sub.next_billing_date ?? getNextResetDate(),
         plan_expires_at: null,
+      }).eq("subscription_id", sub.subscription_id);
+
+      await supabase.from("whatsapp_users").update({
+        subscription_status: "active",
+        credits_remaining: PLANS[plan].credits,
+        updated_at: new Date().toISOString(),
       }).eq("subscription_id", sub.subscription_id);
     } else if (type === "subscription.cancelled" || type === "subscription.expired") {
       await supabase.from("profiles").update({
